@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>The data-driven market-microstructure frame core for .NET over the Wickra C ABI: build an Xray from a spec, drive it with commands, read back render frames.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-xray</PackageProjectUrl>
+    <PackageProjectUrl>https://xray.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-xray</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;microstructure;orderbook;footprint;finance;ffi;native</PackageTags>

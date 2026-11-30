@@ -75,6 +75,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-xray>
 - **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
+- **C# API page:** <https://xray.wickra.org/api/csharp>
 - **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/csharp)
 
 Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

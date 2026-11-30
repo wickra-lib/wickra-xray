@@ -96,6 +96,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-xray>
 - **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
+- **R API page:** <https://xray.wickra.org/api/r>
 - **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/r)
 
 Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
