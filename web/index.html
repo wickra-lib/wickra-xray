@@ -3,24 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wickra X-Ray — Web</title>
-    <meta
-      name="description"
-      content="The Wickra X-Ray in the browser: footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset, on the same core as the CLI, compiled to WebAssembly."
-    />
+    <title>Wickra X-Ray Web — market microstructure explorer in your browser</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- seo: begin -->
+    <meta name="description" content="Footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset — Wickra X-Ray in your browser, compiled to WebAssembly." />
+    <link rel="canonical" href="https://xray-web.wickra.org/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Wickra X-Ray — Web" />
-    <meta
-      property="og:description"
-      content="The Wickra X-Ray in the browser, over the same core as the CLI."
-    />
+    <meta property="og:site_name" content="Wickra" />
+    <meta property="og:url" content="https://xray-web.wickra.org/" />
+    <meta property="og:title" content="Wickra X-Ray Web — market microstructure explorer in your browser" />
+    <meta property="og:description" content="Footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset — Wickra X-Ray in your browser, compiled to WebAssembly." />
+    <meta property="og:image" content="https://xray.wickra.org/og-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wickra X-Ray Web — market microstructure explorer in your browser" />
+    <meta name="twitter:description" content="Footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset — Wickra X-Ray in your browser, compiled to WebAssembly." />
+    <meta name="twitter:image" content="https://xray.wickra.org/og-card.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Wickra X-Ray Web", "url": "https://xray-web.wickra.org/", "description": "Footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset — Wickra X-Ray in your browser, compiled to WebAssembly.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web browser", "browserRequirements": "Requires JavaScript and WebAssembly", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "Wickra", "url": "https://wickra.org/"}, "about": {"@id": "https://xray.wickra.org/#software"}}</script>
+    <style>
+      /* The page's own words, below the app: what it is and where it comes from. */
+      .wk-about { max-width: 960px; margin: 48px auto 32px; padding: 0 20px; font: 15px/1.6 system-ui, sans-serif; }
+      .wk-about h1 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+      .wk-about p { margin: 0 0 10px; }
+      .wk-about ul { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 0; }
+      .wk-about a { display: inline-block; padding: 6px 0; color: inherit; }
+      /* Touch screens: controls a finger can hit. */
+      @media (pointer: coarse) {
+        #app button, #app select, #app input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+        #app footer a { display: inline-block; padding: 8px 2px; }
+      }
+    </style>
+    <!-- seo: end -->
   </head>
   <body>
     <div id="app"></div>
+    <section class="wk-about" aria-labelledby="wk-about-title">
+      <h1 id="wk-about-title">Wickra X-Ray Web: explore market microstructure in your browser</h1>
+      <p>Footprint charts, an order-book heatmap, a liquidation map and funding/open-interest divergence over a recorded dataset. The same core as the X-Ray command line tool, compiled to WebAssembly and running in this page.</p>
+      <nav aria-label="Wickra">
+        <ul>
+          <li><a href="https://xray.wickra.org">Wickra X-Ray</a></li>
+          <li><a href="https://docs.wickra.org">Documentation</a></li>
+          <li><a href="https://wickra.org">Wickra — the indicator core</a></li>
+          <li><a href="https://github.com/wickra-lib/wickra-xray">Source on GitHub</a></li>
+        </ul>
+      </nav>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

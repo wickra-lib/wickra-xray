@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-xray/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-xray",
+  "homepage": "https://xray.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",
