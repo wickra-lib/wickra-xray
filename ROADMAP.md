@@ -39,8 +39,8 @@ reviewed, CI-green pull requests. Status below is updated as phases complete.
    renderer on every push that touches it and commits `web/dist` to the `pages`
    branch, which Cloudflare Pages serves.
 
-`0.1.0` is the first release: crates.io, PyPI, npm, NuGet, Maven Central, the
-`wickra-xray-go` module mirror and r-universe.
+Releases go to crates.io, PyPI, npm, NuGet, Maven Central, the `wickra-xray-go` module
+mirror and r-universe.
 
 ## Beyond 1.0
 

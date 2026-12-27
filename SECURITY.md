@@ -40,6 +40,19 @@ return a corrupted or non-deterministic report. Out of scope: incorrect indicato
 mathematics (a functional bug, not a vulnerability) and advisories in third-party
 crates that are already tracked and triaged.
 
+## Looking into a release file
+
+For a crate, wheel, sdist, NuGet package, jar or C ABI archive this shows the workflow
+and the tag it was built from:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-xray
+```
+
+An answer to compare yours with, the same question for npm packages and the tag, and
+the rules for dependencies:
+[Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
+
 ## Vulnerability disclosure (VEX)
 
 This repository ships a machine-readable VEX record in
