@@ -30,14 +30,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-xray</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-xray:0.2.3")
+implementation("org.wickra:wickra-xray:0.2.4")
 ```
 
 That is all: the jar contains the native part and loads the one for your platform. With

@@ -7,7 +7,7 @@ from the same spec (a single `footprint` panel), loads a two-trade inline datase
 ## What every example prints
 
 ```text
-wickra-xray 0.2.3
+wickra-xray 0.2.4
 {"symbol":"AAA","cursor_ts":1400,"panels":[{"kind":"footprint","price_bins":[100.0,101.0],"buy_vol":[2.0,0.0],"sell_vol":[0.0,0.5]}]}
 ```
 

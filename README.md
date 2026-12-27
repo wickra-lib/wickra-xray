@@ -68,7 +68,7 @@ let earlier = xray.command_json(r#"{"cmd":"frame_at","ts":1700000000000}"#)?;
 
 ## Status
 
-**0.2.3 — the current release.** The four panels, the scrubber and the web renderer work;
+**0.2.4 — the current release.** The four panels, the scrubber and the web renderer work;
 `cargo install wickra-xray` gives you the command line tool. [ROADMAP.md](ROADMAP.md) has
 what is done, what is open and what is not planned.
 
