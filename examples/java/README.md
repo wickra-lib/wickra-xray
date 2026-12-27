@@ -1,25 +1,26 @@
 # Wickra X-Ray examples — Java
 
-Runnable Java examples for the [Wickra X-Ray Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+`Frame.java` builds a footprint with the [Java binding](../../bindings/java) from two
+trades. Cargo makes the native library, Maven the classes:
 
 ```bash
 cargo build -p wickra-xray-c --release
+mvn -f bindings/java/pom.xml -q package -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-mvn -f bindings/java/pom.xml -q package -DskipTests
 javac -cp bindings/java/target/classes examples/java/Frame.java -d examples/java/out
-java --enable-native-access=ALL-UNNAMED  -Dnative.lib.dir="$PWD/target/release"  -cp "bindings/java/target/classes:examples/java/out" Frame
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir="$PWD/target/release" \
+     -cp "bindings/java/target/classes:examples/java/out" Frame
 ```
+
+A Windows class path is separated by `;`. The published jar brings its library, so
+`native.lib.dir` is only for this checkout.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Frame.java` | A runnable Java example: build a frame through the binding. |
+| `Frame.java` | One spec, one `load`, one `frame`. |

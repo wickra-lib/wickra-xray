@@ -1,43 +1,32 @@
 # Wickra X-Ray WASM examples
 
-Browser demos for the [Wickra X-Ray WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+`frame.html` is X-Ray on one page without a framework: the module, two trades, and a table
+in place of a canvas. The full front-end, with a canvas for each panel, is in
+[`web/`](../../web/README.md).
 
 ## Build
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
-
 ```bash
-wasm-pack build bindings/wasm --target web
+wasm-pack build bindings/wasm --target web     # frame.html expects bindings/wasm/pkg
 ```
 
 ## Serve
 
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
-
 ```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
+python -m http.server 8000     # in the repository root
 ```
 
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
+Then open <http://localhost:8000/examples/wasm/frame.html>. It needs `http://`; opened from
+the disk its script is blocked.
 
 ## Demos
 
 | Demo | What it shows |
 |------|---------------|
-| `frame.html` | A runnable example against this binding. |
+| `frame.html` | One footprint, as rows of price, bought and sold, and the frame below it. |
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — how to use the module from
+  npm, where a bundler takes the place of `init()`.
+- [`docs/RENDERING.md`](../../docs/RENDERING.md) — what to draw with each array.

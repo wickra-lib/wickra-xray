@@ -11,39 +11,29 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for WASM. `npm install wickra-xray-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WASM bindings for the `wickra-xray` data-driven core, compiled to WebAssembly
-with wasm-bindgen. Build an `Xray` from a spec JSON, drive it with command JSON,
-read back render frames — the same protocol as every other binding, running in
-the browser. This is the binding the reference `web/` front-end renders.
-
-The core is built with `--no-default-features`, so the panels build
-**sequentially** (no rayon thread pool in the browser sandbox) and byte-identical
-to the native parallel build.
+This is what [xray-web.wickra.org](https://xray-web.wickra.org) runs on: the recording is
+loaded into the page once, and every move of the slider folds a new frame on the visitor's
+own machine. The panels are built one after the other, which changes the time they take and
+not what is in them.
 
 ## Install
 
 ```bash
-npm install wickra-xray-wasm
+npm install wickra-xray-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web
+wasm-pack build --target web      # into pkg/; without a bundler, await init() before use
 ```
-
-This emits `pkg/` with the `.wasm` module and JS glue.
 
 ## Quick start
 
 ```js
-import init, { Xray, version } from "wickra-xray-wasm";
-
-await init();
+import { Xray, version } from "wickra-xray-wasm";
 
 const spec = JSON.stringify({
   dataset_ref: "mini", symbol: "AAA",
@@ -62,33 +52,23 @@ console.log(version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Xray(specJson)` | Build an xray from a spec JSON (throws on an invalid spec). |
-| `xray.command(cmdJson)` | Apply a command JSON, return the response JSON. |
-| `xray.version()` / `version()` | The library version. |
+Send `bounds` for the ends of the slider and `frame_at` while it moves. A recording stays in
+the module's memory until `xray.free()`. The constructor throws on a bad spec, `command`
+answers `{ ok: false, error }`; the full list is in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+There is no browser figure. Natively a footprint over 1 000 trades takes about 0.19 ms and
+all four panels about 15, so for the heatmap fold on `requestAnimationFrame`, not on every
+`input` event
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
 - **WebAssembly API page:** <https://xray.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/wasm)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **The front-end built on it, in Vue:** [`web/`](https://github.com/wickra-lib/wickra-xray/tree/main/web)
+- **A single page without a build step:** [`examples/wasm/frame.html`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/wasm/frame.html)
 
 ## Security
 

@@ -11,31 +11,27 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for C / C++. `cargo build -p wickra-xray-c --release` — a prebuilt shared/static library plus a generated `wickra_xray.h`, no system dependencies.**
 
-The C ABI is the hub every C-capable language (C, C++, C#, Go, Java, R) links
-against. It exposes `wickra-xray-core` as a tiny, JSON-shaped surface built as both a
-`cdylib` (dynamic library) and a `staticlib`.
+For a native chart: you bring the drawing code, OpenGL or Qt, and this library tells it
+which cell of the heatmap has which intensity and how much was bought at which price.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-xray/releases) — each archive
-has `wickra_xray.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
 ```bash
+# wickra-xray-c-<target>.tar.gz with header, shared and static library:
+#   https://github.com/wickra-lib/wickra-xray/releases
+# or from a checkout, into target/release/:
 cargo build -p wickra-xray-c --release
-# -> target/release/libwickra_xray.{so,dylib} or wickra_xray.dll (+ import lib) + a staticlib
 ```
 
-Then compile against the header and link the library.
+A C++ class, `wickra::Xray` in
+[`wickra_xray.hpp`](https://github.com/wickra-lib/wickra-xray/blob/main/bindings/c/include/wickra_xray.hpp),
+is in the repository but not in the archives.
 
 ## Quick start
 
-[`examples/c/frame.c`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/c/frame.c) is the runnable example the CI smoke job executes; in full:
+[`examples/c/frame.c`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/c/frame.c) makes a footprint of two trades:
 
 ```c
 /* A minimal C example: build a frame through the wickra-xray C ABI. */
@@ -114,75 +110,42 @@ int32_t     wickra_xray_command(WickraXray *handle,
 const char *wickra_xray_version(void);
 ```
 
-- **`wickra_xray_new`** builds an xray from a spec JSON (`""` or `"{}"` for an
-  empty handle whose spec is set later). Returns `NULL` if the argument is null,
-  not UTF-8, or not a valid spec.
-- **`wickra_xray_free`** destroys a handle (null is a no-op).
-- **`wickra_xray_command`** applies a command JSON and writes the response JSON
-  into the caller's buffer using a length-out protocol (below).
-- **`wickra_xray_version`** returns a static, NUL-terminated version string (do
-  not free).
+`"{}"` as the spec gives an X-Ray without panels, to be filled by `set_spec`; anything else
+that is no spec gives `NULL`. While somebody drags a scrubber, keep one buffer and let it
+grow when a frame does not fit:
 
-### Command / response protocol
+```c
+int32_t len = wickra_xray_command(x, cmd, buf, cap);         /* writes the frame if len < cap */
+if (len >= 0 && (size_t)len >= cap) {
+    cap = (size_t)len + 1;                                   /* one more for the NUL */
+    buf = realloc(buf, cap);
+    len = wickra_xray_command(x, cmd, buf, cap);             /* folds the frame again */
+}
+/* len < 0: -1 a null pointer, -2 cmd is not UTF-8, -3 a panic was caught */
+```
 
-Everything after construction goes through `wickra_xray_command`. Commands are
-JSON objects with a `"cmd"` field: `set_spec`, `load`, `frame`, `frame_at`,
-`bounds`, `reset`, `version`. Responses are JSON, e.g. an `XrayFrame` for
-`frame`/`frame_at`, `{"from_ts":...,"to_ts":...,"count":N}` for `bounds`, or
-`{"ok":true}` for a mutation.
-
-The response is returned via a caller-owned buffer with a length-out protocol —
-the callee never allocates memory the caller must free:
-
-1. Call with `out = NULL`, `cap = 0` to learn the response length `len`
-   (excluding the terminating NUL).
-2. Allocate `len + 1` bytes and call again; the response plus a NUL is written.
-
-Whenever `len < cap`, the response is written on that call, so a
-sufficiently-large buffer needs only one call.
-
-Return codes:
-
-| Return   | Meaning                                             |
-|----------|-----------------------------------------------------|
-| `>= 0`   | Response length in bytes (excluding the NUL).       |
-| `-1`     | A required pointer (`handle` or `cmd_json`) is null. |
-| `-2`     | `cmd_json` is not valid UTF-8.                       |
-| `-3`     | A panic was caught at the boundary.                 |
-
-Domain errors (a bad spec, an unknown command) are **not** negative — they come
-back in-band as `{"ok":false,"error":...}` JSON in the buffer.
+Every call computes, also one that only asks for the length, so for a heatmap the kept
+buffer halves the time. A command that cannot be done is answered with
+`{"ok":false,"error":...}`. In what order a scrubber sends them:
+[STREAMING.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/STREAMING.md#driving-the-scrubber).
 
 ### Header generation
 
-`include/wickra_xray.h` is generated with [cbindgen] and committed; CI fails if
-it drifts from the source. Regenerate after changing the ABI:
-
 ```sh
+# after a change to the ABI; CI fails when the header does not match
 cbindgen --config cbindgen.toml --crate wickra-xray-c --output include/wickra_xray.h
 ```
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+A footprint of 1 000 trades is folded in about 0.19 ms, all four panels over as many events
+in about 15 ms: [BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
 - **C and C++ API page:** <https://xray.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/c)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Examples:** [`frame.c`, `frame.cpp` and the scrubbing tests](https://github.com/wickra-lib/wickra-xray/tree/main/examples/c)
+- **From a frame to pixels:** [RENDERING.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/RENDERING.md#writing-your-own-renderer)
 
 ## Security
 

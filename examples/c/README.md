@@ -1,9 +1,8 @@
 # Wickra X-Ray — C / C++ examples
 
-The Wickra X-Ray C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_xray.h`](../../bindings/c/include/wickra_xray.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_xray.hpp`](../../bindings/c/include/wickra_xray.hpp), the C++ one.
+`frame.c` loads two trades and prints their footprint; all it includes is
+[`wickra_xray.h`](../../bindings/c/include/wickra_xray.h). `frame.cpp` uses the class in
+[`wickra_xray.hpp`](../../bindings/c/include/wickra_xray.hpp).
 
 ## Build the library
 
@@ -12,16 +11,6 @@ From the workspace root:
 ```sh
 cargo build -p wickra-xray-c --release
 ```
-
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_xray.so`     | `-lwickra_xray` |
-| macOS    | `libwickra_xray.dylib`  | `-lwickra_xray` |
-| Windows (MSVC) | `wickra_xray.dll` | `wickra_xray.dll.lib` (import lib) |
-
-A static library (`libwickra_xray.a` / `wickra_xray.lib`) is emitted alongside.
 
 ## Build and run the examples
 
@@ -48,12 +37,12 @@ gcc examples/c/frame.c -I bindings/c/include target/release/wickra_xray.dll -lm 
 
 | Example | What it does |
 |---------|--------------|
-| `frame.c` | A minimal C example: build a frame through the wickra-xray C ABI. |
-| `frame.cpp` | A minimal C++ example: build a frame through the wickra-xray C ABI. |
+| `frame.c` | Prints a frame with one panel. |
+| `frame.cpp` | The same, without a buffer to look after. |
+| `scrub_test.c`, `scrub_test.cpp` | Tests: moving the cursor back and forth gives the frames of a fresh load. |
+| `golden_test.c` | A test: the five frames of [`golden/`](../../golden), byte for byte. |
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_xray.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+The scrubbing tests come closest to a real chart: one `load`, one `bounds`, then a
+`frame_at` for every position of the cursor.

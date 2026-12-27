@@ -1,11 +1,12 @@
 # Wickra X-Ray examples — R
 
-Runnable R examples for the [Wickra X-Ray R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`frame.R` shows the JSON behind a footprint plot, made by the
+[R package](../../bindings/r). To run it on the code of this checkout:
 
 ```bash
 cargo build -p wickra-xray-c --release
+export WKXRAY_INC="$PWD/bindings/c/include" WKXRAY_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKXRAY_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/frame.R
 
 | Example | What it does |
 |---------|--------------|
-| `frame.R` | A runnable R example: build a frame through the binding. |
+| `frame.R` | `barplot` of `buy_vol` against `price_bins` would be the picture to it. |
