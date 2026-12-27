@@ -11,22 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for Java. `org.wickra:wickra-xray` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the `wickra-xray` data-driven core over its C ABI hub
-(FFM / Panama, `java.lang.foreign`). Build an `Xray` from a spec JSON, drive it
-with command JSON, read back render frames — the same protocol as every other
-binding.
+What a tick archive cannot show you by itself: who was the aggressor at which price, where
+the resting orders stood, and where positions were liquidated. Load a stretch of it and get
+those as arrays, for JavaFX, Swing or a REST answer.
 
 ## Requirements
 
-- Java 22+ (the Foreign Function & Memory API is stable since 22).
-- Run with `--enable-native-access=ALL-UNNAMED`.
-- The native library (`wickra_xray`) must be resolvable — either on the library
-  path or via the `native.lib.dir` system property pointing at the directory
-  that holds `libwickra_xray.{so,dylib}` / `wickra_xray.dll`.
+Java 22 or later, for the FFM API in its final form. Start it with
+`--enable-native-access=ALL-UNNAMED`, since the folding is native code.
 
 ## Install
 
@@ -36,18 +30,19 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-xray</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-xray:0.2.3")
+implementation("org.wickra:wickra-xray:0.2.4")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+That is all: the jar contains the native part and loads the one for your platform. With
+`-Dnative.lib.dir=target/release` it takes yours, made by
+`cargo build -p wickra-xray-c --release`.
 
 ## Quick start
 
@@ -69,36 +64,22 @@ System.out.println(Xray.version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Xray(String specJson)` | Build an xray from a spec JSON (throws `IllegalArgumentException` on an invalid spec). |
-| `String command(String cmdJson)` | Apply a command JSON, return the response JSON. |
-| `static String version()` | The library version. |
-| `close()` | Free the native handle (via `AutoCloseable`). |
-
-Domain errors (a bad spec, an unknown command) come back in-band as
-`{"ok":false,"error":...}` JSON, not as an exception.
+`{"cmd":"frame_at","ts":…}` is `frame` as it would have been at that millisecond. An
+`IllegalArgumentException` from the constructor is about the spec; whatever is wrong with a
+command stands in its answer, beside `"ok":false`. The seven commands are listed in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+Roughly 0.3 µs per trade for a footprint, whatever the length. `command` has the core fold
+two times for each string it returns
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/java)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Java API page:** <https://xray.wickra.org/api/java>
+- **Example:** [`examples/java/Frame.java`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/java/Frame.java)
+- **Specs for each panel:** [Cookbook.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/Cookbook.md)
 
 ## Security
 

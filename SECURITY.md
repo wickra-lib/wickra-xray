@@ -10,12 +10,12 @@ inventory and trust boundaries.
 
 ## Supported versions
 
-Security fixes are applied to the latest released version, `0.2.3`, only; please
+Security fixes are applied to the latest released version, `0.2.4`, only; please
 upgrade to the newest release before reporting an issue.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
@@ -28,7 +28,7 @@ problems.** Report privately through either channel:
 
 Include a description, affected version/commit, reproduction steps and impact.
 
-We aim to acknowledge within a few days, agree a disclosure timeline, and credit
+We acknowledge a report within 5 working days, agree a disclosure timeline, and credit
 reporters who wish to be named once a fix ships.
 
 ## Scope
@@ -39,6 +39,19 @@ example unbounded allocation while parsing), and any input that makes a binding
 return a corrupted or non-deterministic report. Out of scope: incorrect indicator
 mathematics (a functional bug, not a vulnerability) and advisories in third-party
 crates that are already tracked and triaged.
+
+## Looking into a release file
+
+For a crate, wheel, sdist, NuGet package, jar or C ABI archive this shows the workflow
+and the tag it was built from:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-xray
+```
+
+An answer to compare yours with, the same question for npm packages and the tag, and
+the rules for dependencies:
+[Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
 
 ## Vulnerability disclosure (VEX)
 

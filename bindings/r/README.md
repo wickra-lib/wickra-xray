@@ -11,42 +11,27 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for R. `install.packages("wickraxray", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the `wickra-xray` data-driven core, over its C ABI hub (`.Call`).
-Build an xray from a spec JSON, drive it with command JSON, read back render
-frames — the same protocol as the CLI and every other binding.
+Binning trades by price and side is a few lines of `dplyr`; folding order-book updates into
+a depth matrix is not. This package does both, and `image()` or `ggplot2` can draw what it
+returns.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickraxray", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+R 4.1 or later compiles a small C file, on Windows with Rtools, and gets the folding
+library of this release from GitHub.
 
 ### Building from this repository (contributors)
 
-The package links the `wickra_xray` C ABI, located out-of-tree via two
-environment variables:
-
 ```bash
-# Build the C ABI shared library first.
 cargo build -p wickra-xray-c --release
-
-export WKXRAY_INC="$PWD/bindings/c/include"
-export WKXRAY_LIB="$PWD/target/release"
-# The loader must also find the shared library at run time:
-export LD_LIBRARY_PATH="$WKXRAY_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
-
+export WKXRAY_INC="$PWD/bindings/c/include" WKXRAY_LIB="$PWD/target/release"   # use it, fetch none
+export LD_LIBRARY_PATH="$WKXRAY_LIB:$LD_LIBRARY_PATH"                          # PATH on Windows
 R CMD INSTALL bindings/r
 Rscript bindings/r/tests/run_tests.R
 ```
@@ -72,35 +57,22 @@ cat(wkxray_version(), "\n")
 
 ### API
 
-| Function | Description |
-|----------|-------------|
-| `wkxray_new(spec_json)` | Build an xray from a spec JSON (errors on an invalid spec). |
-| `wkxray_command(xray, cmd_json)` | Apply a command JSON, return the response JSON. |
-| `wkxray_version()` | The library version. |
-
-Domain errors (a bad spec, an unknown command) come back in-band as
-`{"ok":false,"error":...}` JSON.
+The frame is JSON; `jsonlite::fromJSON` makes vectors and matrices of its arrays. Timestamps
+are milliseconds, so paste them with `format(ts, scientific = FALSE)`. `wkxray_new` stops
+on a spec it cannot read; a command that fails says so in the string, `"ok":false`. The
+commands: [ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+All four panels over 1 000 events: about 15 ms in the core, and twice that here, because the
+package asks for the length of the frame before the frame
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/r)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://xray.wickra.org/api/r>
+- **Example:** [`examples/r/frame.R`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/r/frame.R)
+- **Columns a recording needs:** [DATASETS.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/DATASETS.md#streams)
 
 ## Security
 

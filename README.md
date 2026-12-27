@@ -16,7 +16,7 @@
 [![R-universe](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/r-universe.svg)](https://wickra-lib.r-universe.dev)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-xray)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/best-practices.svg)](https://www.bestpractices.dev/projects/18849)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/provenance.svg)](https://github.com/wickra-lib/wickra-xray/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/docs.svg)](https://xray.wickra.org)
 [![Verified across 10 languages](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-xray/verified.svg)](golden/)
@@ -26,11 +26,10 @@
 
 **A free explorer that shows, historically, what only Wickra computes — footprint, order-book heatmap, liquidation map and funding/OI divergence.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
+Look at it first: **[xray-web.wickra.org](https://xray-web.wickra.org)** draws all four panels
+in the browser. How to build frames in your own language is on
+[xray.wickra.org](https://xray.wickra.org); indicators over candles, which this is not, are
+at [docs.wickra.org](https://docs.wickra.org).
 
 Wickra X-Ray is one data-driven core, [`wickra-xray-core`](crates/wickra-xray-core): a serde
 `XraySpec` is folded over a recorded dataset — trades, order-book diffs, funding
@@ -42,8 +41,8 @@ draws them. The parallel (rayon) and sequential (the WASM fallback) builds are
 Because the frame is **data, not code**, the exact same output crosses the C ABI
 and WASM unchanged. The core is exposed as a **JSON-over-C-ABI data API**
 (`Xray::command`) in **Rust, Python, Node.js, WASM, C, C++, C#, Go, Java and R**,
-and a **web** front-end (Vue + Canvas) renders the frames in the browser, live at
-**[xray-web.wickra.org](https://xray-web.wickra.org)**.
+and a **web** front-end (Vue + Canvas, in [`web/`](web/README.md)) renders the frames in
+the browser.
 
 - **Footprint** — traded volume per price bin, split by aggressor side.
 - **Order-book heatmap** — resting liquidity over a time × price grid.
@@ -69,17 +68,17 @@ let earlier = xray.command_json(r#"{"cmd":"frame_at","ts":1700000000000}"#)?;
 
 ## Status
 
-**0.2.3 — the current release.** The core, the CLI, all ten language bindings,
-the web renderer, the byte-exact golden corpus, property + fuzz tests,
-benchmarks and one runnable example per language are in place and green across
-the full CI matrix (10 languages × 3 OS). [ROADMAP.md](ROADMAP.md) has what is
-done, what is open and what is not planned.
+**0.2.4 — the current release.** The four panels, the scrubber and the web renderer work;
+`cargo install wickra-xray` gives you the command line tool. [ROADMAP.md](ROADMAP.md) has
+what is done, what is open and what is not planned.
 
 ## Documentation
 
-- [Architecture](ARCHITECTURE.md) — the core, the data-driven boundary, the binding surface.
-- Panel & spec reference and per-binding quickstarts under [`docs/`](docs); one runnable example per language under [`examples/`](examples).
-- [ROADMAP.md](ROADMAP.md) · [BENCHMARKS.md](BENCHMARKS.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [SECURITY.md](SECURITY.md).
+- [Architecture](ARCHITECTURE.md) — how a recording becomes a frame, and who may call it.
+- [Panels](docs/PANELS.md) — what each of the four puts into a frame, array by array.
+- [Datasets](docs/DATASETS.md) — the six streams you can load, and the units they come in.
+- [Rendering](docs/RENDERING.md) and [streaming](docs/STREAMING.md) — for whoever draws the frames, still or while somebody drags the cursor.
+- [Cookbook](docs/Cookbook.md) — specs to start from.
 
 ## Quickstart
 
@@ -90,6 +89,14 @@ cargo run -p wickra-xray -- --spec golden/specs/footprint.json --stdin --format 
 
 # Human-readable summary of the frame:
 cargo run -p wickra-xray -- --spec golden/specs/multi_panel.json --stdin < golden/data.json
+```
+
+```text
+GOLD @ cursor 24000 (4 panels)
+[0] footprint - 4 bins; top |delta|: 100: buy 4 sell 5.5 (d -1.5), 99: buy 2 sell 1 (d 1), 101: buy 6 sell 5 (d 1)
+[1] book_heatmap - 13x8 grid; peak intensity 10
+[2] liquidation_map - 3 events; biggest cluster bin 102 (qty 5)
+[3] funding_oi_divergence - 13 buckets; last funding 0.00008246 oi 740 price 99.68639501
 ```
 
 The `--spec` file is an `XraySpec`; the dataset is read from `--stdin` (a JSON
@@ -126,8 +133,7 @@ every panel's arrays stay length-aligned and monotonic on their axis.
 
 ## Use in any language
 
-The same `Xray` handle — construct from a JSON spec, drive with
-`command(json) -> json`, read `version` — is reachable from every binding:
+Load a recording once, then ask for as many frames as you like. In Python:
 
 ```python
 from wickra_xray import Xray
@@ -137,9 +143,11 @@ x.command('{"cmd":"load","dataset":{"trades":[...]}}')
 frame = x.command('{"cmd":"frame"}')  # JSON XrayFrame
 ```
 
-The C ABI hub (`bindings/c`) backs C, C++, C#, Go, Java and R; Rust, Python,
-Node.js and WASM are native. See each `bindings/<lang>/README.md` and the runnable
-[`examples/`](examples).
+For a page that draws the frames take [WebAssembly](bindings/wasm/README.md), for a server
+that sends them [Node.js](bindings/node/README.md), [Go](bindings/go/README.md),
+[Java](bindings/java/README.md) or [C#](bindings/csharp/README.md), for a desktop chart
+[C and C++](bindings/c/README.md), and for a notebook [Python](bindings/python/README.md)
+or [R](bindings/r/README.md). In Rust the crate is `wickra-xray-core`.
 
 ## Project layout
 
@@ -225,9 +233,9 @@ ctest --test-dir examples/c/build --output-on-failure
 cargo +nightly fuzz run spec_parse -- -max_total_time=30
 ```
 
-Every binding runs the same committed corpus under [`golden/`](golden/) and has
-to reproduce each expected frame **byte for byte** — that is what makes the
-cross-language claim checkable rather than asserted. Regenerating those files is
+One recording of 24 seconds and five specs are kept in [`golden/`](golden/), and each
+binding has to return the stored frame for every spec **byte for byte**. Regenerating the
+frames is
 the bless loop in [`golden/README.md`](golden/README.md), and the diff is meant
 to be read before it is committed.
 
@@ -239,41 +247,23 @@ to be read before it is committed.
 
 ## Benchmarks
 
-`crates/wickra-xray-bench` measures `build_frame` scaling by event count and panel
-count, parallel vs sequential. See [BENCHMARKS.md](BENCHMARKS.md).
+A footprint over 10 000 events takes about 2.8 ms, over 100 000 about 33 ms. The heatmap is
+what costs: with all four panels 1 000 events take about 15 ms and 10 000 about two
+seconds, less with a coarser `bucket_ms` or `price_bin`
+([BENCHMARKS.md](BENCHMARKS.md)).
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+X-Ray needs a recording and draws nothing itself, which leaves room on both sides:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — connects to ten
+  exchanges and delivers trades, books, funding, open interest and liquidations.
+- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — rewinds a
+  whole market to a moment, every symbol of it; X-Ray looks deeper into one.
+- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the live view of
+  a market, where this is the historical one.
 
-Docs at [docs.wickra.org](https://docs.wickra.org); the marketing site and
-in-browser demo at [wickra.org](https://wickra.org).
+The rest is at [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

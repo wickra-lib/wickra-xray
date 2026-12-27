@@ -14,8 +14,7 @@ boundary.
 - The **integrity and determinism** of the `XrayFrame`: the same spec and dataset
   must always produce the same frame, in every language.
 - The **host process** embedding a binding. Building a frame must not be able to
-  take it down (panic across FFI, unbounded allocation) or read memory it should
-  not.
+  take it down (a panic, an unbounded allocation) or read memory it should not.
 
 There is intentionally **no secret asset** on the default path — no API keys, no
 credentials, no order flow.
@@ -24,18 +23,19 @@ credentials, no order flow.
 
 - **Caller → core.** Everything arriving through `Xray::command` (spec, dataset,
   command) is untrusted and validated before use.
-- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It wraps
-  every call in `catch_unwind`, guards null pointers, and uses a length-out
-  buffer protocol so no panic or invalid pointer crosses into C / Go / C# / Java
-  / R.
+- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It refuses
+  null pointers and hands responses over through a length-out buffer. The library is
+  built with `panic = "abort"`: a panic never unwinds into C / Go / C# / Java / R, it
+  ends the process.
 - **Optional `live` feature.** Only this pulls `wickra-exchange` to read a public
   data feed; it adds a network read but still no credentials or orders.
 
 ## Guarantees the code is held to
 
 - `unsafe_code = "forbid"` workspace-wide; only `bindings/c` re-allows it locally.
-- No panic crosses the FFI boundary; errors are returned as JSON, never as an
-  abort.
+- A faulty spec, dataset or command comes back as an error in JSON. An input that makes
+  the core panic instead is a bug that costs the host its process; fuzzing in CI
+  searches for such inputs.
 - Parsing is bounded and total — a hostile spec or dataset yields an error, not
   an unbounded allocation or a hang.
 - `frame_at(ts)` is deterministic: the same dataset and timestamp always yield the

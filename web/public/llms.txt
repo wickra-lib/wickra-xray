@@ -1,0 +1,13 @@
+# Wickra X-Ray Web
+
+> Footprint, order-book heatmap, liquidation map and funding/OI divergence over a recorded dataset — Wickra X-Ray in your browser, compiled to WebAssembly.
+
+Footprint charts, an order-book heatmap, a liquidation map and funding/open-interest divergence over a recorded dataset. The same core as the X-Ray command line tool, compiled to WebAssembly and running in this page.
+
+## Links
+
+- [Wickra X-Ray](https://xray.wickra.org)
+- [Documentation](https://docs.wickra.org)
+- [Wickra — the indicator core](https://wickra.org)
+- [Source on GitHub](https://github.com/wickra-lib/wickra-xray)
+- [Wickra ecosystem](https://wickra.org/llms.txt): the core library and every product built on it.

@@ -20,13 +20,13 @@ members = ["crates/wickra-xray-core", "crates/xray-cli", "crates/wickra-xray-ben
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.2.3"
+version = "0.2.4"
 edition = "2021"
 rust-version = "1.87"
 license = "MIT OR Apache-2.0"
 authors = ["wickra-lib"]
 repository = "https://github.com/wickra-lib/wickra-xray"
-homepage = "https://wickra.org"
+homepage = "https://xray.wickra.org"
 readme = "README.md"
 keywords = ["trading", "microstructure", "orderbook", "footprint", "finance"]
 categories = ["finance", "visualization", "command-line-utilities"]
@@ -44,9 +44,9 @@ categories = ["finance", "visualization", "command-line-utilities"]
 # Cargo.lock arrives transitively through `wickra-exchange-core`, which pins
 # it; a declaration here would not move that pin and could only put two
 # `wickra-core` majors in one graph the moment a member used one.
-wickra-exchange = "=0.2.3"
+wickra-exchange = "=0.2.4"
 # Workspace-internal crate, referenced by the CLI, bench and bindings.
-wickra-xray-core = { version = "0.2.3", path = "crates/wickra-xray-core" }
+wickra-xray-core = { version = "0.2.4", path = "crates/wickra-xray-core" }
 # Serialization — the data-driven boundary (spec/command/frame as JSON).
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

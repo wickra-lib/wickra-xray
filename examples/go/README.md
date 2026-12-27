@@ -1,17 +1,15 @@
 # Wickra X-Ray examples — Go
 
-Runnable Go examples for the [Wickra X-Ray Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`frame.go` loads a recording of two trades into the [Go binding](../../bindings/go) and
+prints one frame. Outside the released module the library has to be put where cgo looks:
 
 ```bash
 cargo build -p wickra-xray-c --release
-mkdir -p bindings/go/lib/linux_amd64
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
 cp target/release/libwickra_xray.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +19,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `frame.go` | A runnable Go example: build a frame through the binding. |
+| `frame.go` | The handler of a small order-flow server would look like its `main`. |

@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-xray</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-xray</name>
   <description>The data-driven market-microstructure frame core for the JVM over the Wickra C ABI (FFM/Panama): build an Xray from a spec, drive it with commands, read back render frames.</description>
-  <url>https://github.com/wickra-lib/wickra-xray</url>
+  <url>https://xray.wickra.org</url>
 
   <licenses>
     <license>

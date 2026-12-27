@@ -11,23 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for Python. `pip install wickra-xray` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for [`wickra-xray-core`](https://github.com/wickra-lib/wickra-xray),
-built with [PyO3] and [maturin]. The surface mirrors every other Wickra binding:
-build an `Xray` from a spec JSON, drive it with command JSONs, and read back
-render frames.
+Order flow in a notebook: `imshow` for the heatmap, `barh` for the footprint. The matrices
+behind them are what this package makes from recorded trades and book updates.
 
 ## Install
 
 ```bash
-pip install wickra-xray
+pip install wickra-xray     # CPython 3.9 or newer; bring your own plotting library
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -57,33 +50,28 @@ print(frame["symbol"], frame["cursor_ts"])
 
 ### Surface
 
-- **`Xray(spec_json)`** builds an xray from a spec JSON (`""` or `"{}"` for an
-  empty handle whose spec is set later). Raises `ValueError` on a malformed spec.
-- **`xray.command(cmd_json)`** applies a command JSON (`set_spec`, `load`,
-  `frame`, `frame_at`, `bounds`, `reset`, `version`) and returns the response
-  JSON. Domain errors come back in-band as `{"ok":false,"error":...}`.
-- **`Xray.version()`** returns the library version.
+```python
+panel = frame["panels"][0]
+plt.barh(panel["price_bins"], panel["buy_vol"])
+plt.barh(panel["price_bins"], [-v for v in panel["sell_vol"]])
+```
+
+A spec that cannot be read raises `ValueError`. A command never does; it returns a dict
+with `"ok": False` when it cannot be done. `frame_at` and `bounds` let you step through the
+recording, and the rest is in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+100 000 trades become a footprint in about 33 ms. A heatmap has a cell for every time
+column and price row, so it is the size of the picture that decides there
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/python)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://xray.wickra.org/api/python>
+- **Example:** [`examples/python/frame.py`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/python/frame.py)
+- **What each matrix means:** [PANELS.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/PANELS.md)
 
 ## Security
 

@@ -1,13 +1,12 @@
 # Golden fixtures
 
-The golden fixtures pin the X-Ray's output byte-for-byte. They are generated
-once and replayed everywhere: the Rust core, the CLI and every language binding
-must reproduce `expected/<spec>.json` **exactly**. Byte equality holds across all
-languages because each binding returns the core's `command_json` string
-verbatim — there is no per-language JSON re-formatting or float reformat.
+One recording and five frames made from it. If a front-end in Python and one in Go draw
+the same picture, it is because both get the very string in `expected/<spec>.json`: a
+binding hands out what `command_json` returned and formats no number itself. The tests of
+the core, the command line tool and all bindings compare with these files.
 
-> **Do not edit any file under `golden/` by hand.** Regenerate them with the
-> bless command below and commit the result.
+> The frames are written by the [bless command](#blessing), never by hand. Read the
+> difference before you commit it: a changed number is a changed picture.
 
 ## Layout
 

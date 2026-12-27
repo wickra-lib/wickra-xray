@@ -1,6 +1,6 @@
 {
   "name": "wickra-xray-win32-arm64-msvc",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Native binding for wickra-xray (Windows arm64 MSVC). Installed automatically as an optional dependency of wickra-xray on matching platforms.",
   "main": "wickra-xray.win32-arm64-msvc.node",
   "files": [
@@ -22,5 +22,5 @@
     "type": "git",
     "url": "https://github.com/wickra-lib/wickra-xray"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-xray"
+  "homepage": "https://xray.wickra.org"
 }

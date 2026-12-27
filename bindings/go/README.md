@@ -11,43 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for Go. `go get github.com/wickra-lib/wickra-xray-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-[Wickra X-Ray](https://github.com/wickra-lib/wickra-xray) turns a dataset and spec into render frames — footprint, order-book heatmap, liquidation map and funding/OI divergence panels — as data-shaped view-models. This package is the Go binding: it consumes the C ABI hub through cgo and exposes the `Xray` handle with the same JSON protocol as every other binding.
+An API that serves order flow: keep the recordings on the server, fold the window a client
+asks for, and send a frame of a few kilobytes instead of the trades behind it.
 
 ## Install
 
-Use the published **`wickra-xray-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
-go get github.com/wickra-lib/wickra-xray-go
+go get github.com/wickra-lib/wickra-xray-go     # builds with cgo, needs a C compiler
 ```
 
-`wickra-xray-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_xray.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
+The folding code is linked from the module's own `lib/` folder. On Windows deploy
+`wickra_xray.dll` from there with your server.
 
 ### Building from this repository (contributors)
 
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI hub and stage the library into the per-platform directory cgo
-links against:
-
 ```bash
 cargo build -p wickra-xray-c --release
-mkdir -p bindings/go/lib/linux_amd64                    # match your GOOS_GOARCH
-cp target/release/libwickra_xray.so    bindings/go/lib/linux_amd64/   # Linux
-cp target/release/libwickra_xray.dylib bindings/go/lib/darwin_arm64/  # macOS (arm64)
-cp target/release/wickra_xray.dll      bindings/go/lib/windows_amd64/ # Windows
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
+cp target/release/libwickra_xray.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...           # with the library on the loader path
 ```
-
-Then, with the library on the loader path, run `go test ./...` from this directory.
 
 ## Quick start
 
@@ -80,26 +65,23 @@ func main() {
 }
 ```
 
+A handle holds one recording, so give every symbol its own. `err` tells of a broken call; a
+command that makes no sense, `frame` before `load` for instance, comes back as
+`{"ok":false,"error":...}`. The others:
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+The footprint grows with the trades, about 33 ms for 100 000. With the heatmap in the spec
+10 000 events already take the core two seconds, and `Command` asks for each frame twice, so
+choose `bucket_ms` and `price_bin` for the width of the picture
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/go)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Go API page:** <https://xray.wickra.org/api/go>
+- **Example:** [`examples/go/frame.go`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/go/frame.go)
+- **How a recording has to look:** [DATASETS.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/DATASETS.md)
 
 ## Security
 

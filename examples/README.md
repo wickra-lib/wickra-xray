@@ -2,22 +2,19 @@
 
 A runnable "build a frame" example in every language. Each one builds an X-Ray
 from the same spec (a single `footprint` panel), loads a two-trade inline dataset
-(`buy 2.0 @ 100.4`, `sell 0.5 @ 101.8`) and prints the version and the frame. The
-examples are self-contained: the spec and trades are inline, so there is no shared
-`data/` directory to load (the golden fixtures live in [`../golden/`](../golden)).
+(`buy 2.0 @ 100.4`, `sell 0.5 @ 101.8`) and prints the version and the frame.
 
 ## What every example prints
 
-Every example prints the version and the frame, for example:
-
 ```text
-wickra-xray 0.2.3
+wickra-xray 0.2.4
 {"symbol":"AAA","cursor_ts":1400,"panels":[{"kind":"footprint","price_bins":[100.0,101.0],"buy_vol":[2.0,0.0],"sell_vol":[0.0,0.5]}]}
 ```
 
-## Rust — `examples/rust/`
+Read it as two rows: at 100 somebody bought two, at 101 somebody sold a half. All commands
+are meant for the repository root.
 
-As the CI examples job runs it, from the repository root:
+## Rust — `examples/rust/`
 
 ```bash
 cargo run -q -p wickra-xray-example
@@ -25,14 +22,12 @@ cargo run -q -p wickra-xray-example
 
 | Example | What it does |
 | --- | --- |
-| `src/main.rs` | A runnable Rust example: build a frame with the native `build_frame` API and print it. |
+| `src/main.rs` | Works on `Dataset` and `XraySpec` instead of JSON commands. |
 
 ## C / C++ — `examples/c/`
 
-Build the library first (`cargo build -p wickra-xray-c --release`), then build and run
-the examples via CMake, as the CI C ABI job does:
-
 ```bash
+cargo build -p wickra-xray-c --release
 cmake -S examples/c -B examples/c/build
 cmake --build examples/c/build --config Release
 ctest --test-dir examples/c/build -C Release --output-on-failure
@@ -40,36 +35,32 @@ ctest --test-dir examples/c/build -C Release --output-on-failure
 
 | Example | What it does |
 | --- | --- |
-| `frame.c` | A minimal C example: build a frame through the wickra-xray C ABI. |
-| `frame.cpp` | A minimal C++ example: build a frame through the wickra-xray C ABI. |
+| `frame.c` | `load`, then `frame`. |
+| `frame.cpp` | The same two commands on a `wickra::Xray`. |
 
 ## C# — `examples/csharp/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-xray-c --release
 dotnet run --project examples/csharp/Frame
 ```
 
 | Example | What it does |
 | --- | --- |
-| `Frame/Program.cs` | A runnable .NET example: build a frame through the binding. |
+| `Frame/Program.cs` | Counts the panels of the frame it got. |
 
 ## Go — `examples/go/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-xray-c --release      # then stage it, see examples/go/README.md
 cd examples/go && go run .
 ```
 
 | Example | What it does |
 | --- | --- |
-| `frame.go` | A runnable Go example: build a frame through the binding. |
+| `frame.go` | Sends spec and trades as raw string constants. |
 
 ## R — `examples/r/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 R CMD INSTALL bindings/r
@@ -78,40 +69,36 @@ Rscript examples/r/frame.R
 
 | Example | What it does |
 | --- | --- |
-| `frame.R` | A runnable R example: build a frame through the binding. |
+| `frame.R` | Three calls: `wkxray_new` and twice `wkxray_command`. |
 
 ## Java — `examples/java/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-xray-c --release
 mvn -f bindings/java/pom.xml -q package -DskipTests
 javac -cp bindings/java/target/classes examples/java/Frame.java -d examples/java/out
-java --enable-native-access=ALL-UNNAMED  -Dnative.lib.dir="$PWD/target/release"  -cp "bindings/java/target/classes:examples/java/out" Frame
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir="$PWD/target/release" \
+     -cp "bindings/java/target/classes:examples/java/out" Frame
 ```
 
 | Example | What it does |
 | --- | --- |
-| `Frame.java` | A runnable Java example: build a frame through the binding. |
+| `Frame.java` | Prints the frame; the X-Ray closes itself. |
 
 ## Python — `examples/python/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
-( cd bindings/python && maturin build --release --out dist )
-python -m pip install --no-index --find-links bindings/python/dist wickra-xray
+pip install wickra-xray
 python examples/python/frame.py
 ```
 
 | Example | What it does |
 | --- | --- |
-| `frame.py` | A runnable Python example: build a frame through the binding. |
+| `frame.py` | Prints the frame and the number of its panels. |
 
 ## Node.js — `examples/node/`
 
-As the CI examples job runs it, from the repository root:
+`package.json` there points at `../../bindings/node`. Build that, then install:
 
 ```bash
 ( cd bindings/node && npm install --no-audit --no-fund && npx napi build --platform --release )
@@ -121,24 +108,21 @@ node examples/node/frame.js
 
 | Example | What it does |
 | --- | --- |
-| `frame.js` | A runnable Node.js example: build a frame through the binding. |
+| `frame.js` | Loads the two trades from an object literal. |
 
 ## WASM — `examples/wasm/`
 
-Build the WASM package, serve the repository root, and open the page in a browser;
-the module script inside it is what runs (CI parses it with `node --check`):
-
 ```bash
 wasm-pack build bindings/wasm --target web
-python -m http.server 8000     # then open http://localhost:8000/examples/wasm/
+python -m http.server 8000     # then open http://localhost:8000/examples/wasm/frame.html
 ```
 
 | Example | What it does |
 | --- | --- |
-| `frame.html` | A runnable example against this binding. |
+| `frame.html` | Lists price, bought and sold volume in a table. |
 
 ## Example datasets
 
-The examples are self-contained: the spec and the input are inline, so there is
-no shared `data/` directory to load. The cross-language golden fixtures, which
-every binding is checked against byte for byte, live in [`../golden/`](../golden).
+Two trades need no file. For a recording with all six streams, 24 seconds of them, take
+[`../golden/data.json`](../golden/data.json), and one of [`../golden/specs/`](../golden/specs)
+to look at it.

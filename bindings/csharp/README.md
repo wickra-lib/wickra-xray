@@ -11,27 +11,18 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for C#. `dotnet add package Wickra.Xray` — prebuilt native library, no system dependencies.**
 
-.NET bindings for [`wickra-xray`](https://github.com/wickra-lib/wickra-xray) over
-the C ABI hub, via source-generated P/Invoke. Build an `Xray` from a spec JSON,
-drive it with command JSON and read back render frames — the same protocol the
-CLI and every other binding speak.
+Order-flow panels for a WPF, Avalonia or Blazor window. The arrays of a frame bind to your
+own controls; which price level traded how much is worked out before they get there.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.Xray
+dotnet add package Wickra.Xray     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_xray`) must be resolvable on the
-loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH`
-on macOS. Licensed under `MIT OR Apache-2.0`.
+The native folding code for Windows, Linux and macOS is inside the package.
 
 ### Building from this repository (contributors)
 
@@ -56,30 +47,28 @@ const string spec = """
 """;
 
 using var xray = new Xray(spec);
-xray.Command("""{"cmd":"load","dataset":{ … }}""");
+xray.Command("""{"cmd":"load","dataset":{"trades":[{"ts":1000,"price":100.4,"qty":2.0,"side":"buy"}]}}""");
 string frame = xray.Command("""{"cmd":"frame"}""");
+Console.WriteLine(frame); // price_bins [100], buy_vol [2], sell_vol [0]
 ```
+
+For a slider, read its range with `bounds` and send `frame_at` with the value of `ts`; the
+seven commands are named in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol).
+A spec that is no spec throws `ArgumentException`, everything later is reported as
+`"ok":false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+About 2.8 ms in the core for a footprint over 10 000 events. `Command` folds twice, first for
+the length of the JSON and then for the JSON, so a slider sees 5.6
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/csharp)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **C# API page:** <https://xray.wickra.org/api/csharp>
+- **A frame of two trades:** [`Program.cs`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/csharp/Frame/Program.cs)
+- **The arrays of each panel:** [PANELS.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/PANELS.md)
 
 ## Security
 

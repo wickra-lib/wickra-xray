@@ -1,7 +1,7 @@
 {
   "name": "wickra-xray-web",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
   "description": "The Web renderer of the Wickra X-Ray: a Vue front-end over the WASM binding, rendering the core's XrayFrame data-models (footprint, book heatmap, liquidation map, funding/OI divergence) in the browser.",
   "license": "MIT OR Apache-2.0",
@@ -16,13 +16,13 @@
     "node": ">=22"
   },
   "dependencies": {
-    "vue": "^3.5.44"
+    "vue": "^3.5.46"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.0.11",
     "typescript": "^6.0.3",
-    "vite": "^8.3.5",
+    "vite": "^8.4.5",
     "vite-plugin-wasm": "^3.6.0",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.3.14"
   }
 }

@@ -11,27 +11,17 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **A free explorer that shows, historically, what only Wickra computes — for Node.js. `npm install wickra-xray` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for
-[`wickra-xray-core`](https://github.com/wickra-lib/wickra-xray), built with
-[napi-rs]. The surface mirrors every other Wickra binding: build an `Xray` from
-a spec JSON, drive it with command JSONs, and read back render frames.
+Collect trades and book updates in Node.js, and make a picture of any stretch of them: this
+package returns the numbers of a footprint, a liquidity heatmap or a liquidation map, and a
+canvas or an SVG does the rest.
 
 ## Install
 
 ```bash
-npm install wickra-xray
+npm install wickra-xray     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-The right prebuilt native binary is pulled in automatically as an optional
-dependency for your platform.
 
 ### Building from this repository (contributors)
 
@@ -61,33 +51,30 @@ console.log(frame.symbol, frame.cursor_ts);
 
 ### Surface
 
-- **`new Xray(spec_json)`** builds an xray from a spec JSON (`""` or `"{}"` for
-  an empty handle whose spec is set later). Throws on a malformed spec.
-- **`xray.command(cmd_json)`** applies a command JSON (`set_spec`, `load`,
-  `frame`, `frame_at`, `bounds`, `reset`, `version`) and returns the response
-  JSON. Domain errors come back in-band as `{"ok":false,"error":...}`.
-- **`xray.version()` / `version()`** return the library version.
+```js
+// The range for a slider, and the frame at its middle
+const { from_ts, to_ts } = JSON.parse(xray.command('{"cmd":"bounds"}'));
+const ts = Math.round((from_ts + to_ts) / 2);
+const earlier = JSON.parse(xray.command(JSON.stringify({ cmd: "frame_at", ts })));
+```
+
+`new Xray("{}")` waits for a `set_spec`; a string that is no spec throws. From `command`
+expect `{ ok: false, error }` instead, for example when nothing has been loaded. See
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/ARCHITECTURE.md#the-command-protocol)
+for all commands.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md).
+Four panels over 1 000 events keep the event loop busy for about 15 ms, over 10 000 for two
+seconds, nearly all of it the heatmap. That belongs in a worker thread; a footprint alone,
+2.8 ms, does not
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-xray/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-xray>
-- **Docs** (guides, spec reference, cookbook): <https://xray.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-xray/tree/main/examples/node)
-
-Wickra X-Ray ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Node.js API page:** <https://xray.wickra.org/api/node>
+- **Example:** [`examples/node/frame.js`](https://github.com/wickra-lib/wickra-xray/blob/main/examples/node/frame.js)
+- **A slider over a recording:** [STREAMING.md](https://github.com/wickra-lib/wickra-xray/blob/main/docs/STREAMING.md)
 
 ## Security
 
